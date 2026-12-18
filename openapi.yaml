@@ -1,0 +1,719 @@
+openapi: 3.0.3
+info:
+  title: SADHI - API de estudo
+  version: 0.1.0
+  description: 'API REST de estudo (Meta 1, Atividade 4): cadastros, alocação de aulas com detecção de
+    conflitos, importação de docentes e exportação do horário.'
+servers:
+- url: http://localhost:8000
+  description: Desenvolvimento local
+tags:
+- name: auth
+- name: docentes
+- name: disciplinas
+- name: aulas
+security:
+- tokenAuth: []
+paths:
+  /api/v1/auth/token/:
+    post:
+      operationId: auth_token_create
+      tags:
+      - auth
+      summary: Obtém token de acesso
+      description: 'Troca usuário e senha por um token estático. Use depois: `Authorization: Token <chave>`.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthToken'
+      responses:
+        '200':
+          description: Token emitido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthToken'
+        '400':
+          description: Credenciais inválidas.
+      security:
+      - {}
+  /api/v1/docentes/:
+    get:
+      operationId: docentes_list
+      tags:
+      - docentes
+      summary: Lista docentes
+      parameters:
+      - &id006
+        name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+        description: Número da página de resultados.
+      responses:
+        '200':
+          description: Página de resultados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDocenteList'
+        '401': &id001
+          description: Token ausente ou inválido.
+        '403': &id002
+          description: Usuário autenticado sem permissão (escrita exige staff).
+    post:
+      operationId: docentes_create
+      tags:
+      - docentes
+      summary: Cria docente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Docente'
+      responses:
+        '201':
+          description: Criado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Docente'
+        '400': &id004
+          description: Dados inválidos (inclui conflitos de horário).
+        '401': *id001
+        '403': *id002
+  /api/v1/docentes/{id}/:
+    get:
+      operationId: docentes_retrieve
+      tags:
+      - docentes
+      summary: Detalha
+      parameters: &id003
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Identificador.
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Docente'
+        '401': *id001
+        '404': &id005
+          description: Recurso não encontrado.
+    put:
+      operationId: docentes_update
+      tags:
+      - docentes
+      summary: Substitui
+      parameters: *id003
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Docente'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Docente'
+        '400': *id004
+        '401': *id001
+        '403': *id002
+        '404': *id005
+    patch:
+      operationId: docentes_partial_update
+      tags:
+      - docentes
+      summary: Altera parcialmente
+      parameters: *id003
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDocente'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Docente'
+        '400': *id004
+        '401': *id001
+        '403': *id002
+        '404': *id005
+    delete:
+      operationId: docentes_destroy
+      tags:
+      - docentes
+      summary: Remove
+      parameters: *id003
+      responses:
+        '204':
+          description: Removido.
+        '401': *id001
+        '403': *id002
+        '404': *id005
+  /api/v1/disciplinas/:
+    get:
+      operationId: disciplinas_list
+      tags:
+      - disciplinas
+      summary: Lista disciplinas
+      parameters:
+      - *id006
+      responses:
+        '200':
+          description: Página de resultados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDisciplinaList'
+        '401': *id001
+        '403': *id002
+    post:
+      operationId: disciplinas_create
+      tags:
+      - disciplinas
+      summary: Cria disciplina
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Disciplina'
+      responses:
+        '201':
+          description: Criado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Disciplina'
+        '400': *id004
+        '401': *id001
+        '403': *id002
+  /api/v1/disciplinas/{id}/:
+    get:
+      operationId: disciplinas_retrieve
+      tags:
+      - disciplinas
+      summary: Detalha
+      parameters: &id007
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Identificador.
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Disciplina'
+        '401': *id001
+        '404': *id005
+    put:
+      operationId: disciplinas_update
+      tags:
+      - disciplinas
+      summary: Substitui
+      parameters: *id007
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Disciplina'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Disciplina'
+        '400': *id004
+        '401': *id001
+        '403': *id002
+        '404': *id005
+    patch:
+      operationId: disciplinas_partial_update
+      tags:
+      - disciplinas
+      summary: Altera parcialmente
+      parameters: *id007
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDisciplina'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Disciplina'
+        '400': *id004
+        '401': *id001
+        '403': *id002
+        '404': *id005
+    delete:
+      operationId: disciplinas_destroy
+      tags:
+      - disciplinas
+      summary: Remove
+      parameters: *id007
+      responses:
+        '204':
+          description: Removido.
+        '401': *id001
+        '403': *id002
+        '404': *id005
+  /api/v1/aulas/:
+    get:
+      operationId: aulas_list
+      tags:
+      - aulas
+      summary: Lista aulas
+      parameters:
+      - *id006
+      - name: docente
+        in: query
+        required: false
+        schema:
+          type: integer
+        description: Filtra pelo id do docente.
+      - name: turma
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtra pelo código da turma.
+      - name: dia_semana
+        in: query
+        required: false
+        schema:
+          type: integer
+        description: Filtra pelo dia (1=segunda ... 6=sábado).
+      - name: campus
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Filtra pelo campus do docente.
+      responses:
+        '200':
+          description: Página de resultados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAulaList'
+        '401': *id001
+        '403': *id002
+    post:
+      operationId: aulas_create
+      tags:
+      - aulas
+      summary: Cria aula
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Aula'
+      responses:
+        '201':
+          description: Criado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Aula'
+        '400': *id004
+        '401': *id001
+        '403': *id002
+  /api/v1/aulas/{id}/:
+    get:
+      operationId: aulas_retrieve
+      tags:
+      - aulas
+      summary: Detalha
+      parameters: &id008
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Identificador.
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Aula'
+        '401': *id001
+        '404': *id005
+    put:
+      operationId: aulas_update
+      tags:
+      - aulas
+      summary: Substitui
+      parameters: *id008
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Aula'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Aula'
+        '400': *id004
+        '401': *id001
+        '403': *id002
+        '404': *id005
+    patch:
+      operationId: aulas_partial_update
+      tags:
+      - aulas
+      summary: Altera parcialmente
+      parameters: *id008
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAula'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Aula'
+        '400': *id004
+        '401': *id001
+        '403': *id002
+        '404': *id005
+    delete:
+      operationId: aulas_destroy
+      tags:
+      - aulas
+      summary: Remove
+      parameters: *id008
+      responses:
+        '204':
+          description: Removido.
+        '401': *id001
+        '403': *id002
+        '404': *id005
+  /api/v1/docentes/importacao/:
+    post:
+      operationId: docentes_importacao_create
+      tags:
+      - docentes
+      summary: Importa docentes em lote (upsert por matrícula)
+      description: Cria ou atualiza docentes em uma única transação. Exige staff.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportacaoDocentes'
+      responses:
+        '200':
+          description: Resumo da importação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultadoImportacao'
+        '400': *id004
+        '401': *id001
+        '403': *id002
+  /api/v1/aulas/exportacao/:
+    get:
+      operationId: aulas_exportacao_retrieve
+      tags:
+      - aulas
+      summary: Exporta o horário em JSON versionado (sem paginação)
+      parameters:
+      - name: campus
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Exporta apenas o campus indicado.
+      responses:
+        '200':
+          description: Horário exportado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportacaoHorario'
+        '401': *id001
+components:
+  securitySchemes:
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: 'Autenticação por token. Valor do cabeçalho: `Token <chave>`.'
+  schemas:
+    Docente:
+      type: object
+      properties: &id009
+        id:
+          type: integer
+          readOnly: true
+        matricula:
+          type: string
+          maxLength: 20
+          example: '1234567'
+        nome:
+          type: string
+          maxLength: 200
+          example: Docente Exemplo
+        campus:
+          type: string
+          maxLength: 50
+          example: Campus Exemplo
+      required:
+      - matricula
+      - nome
+      - campus
+    Disciplina:
+      type: object
+      properties: &id010
+        id:
+          type: integer
+          readOnly: true
+        codigo:
+          type: string
+          maxLength: 20
+          example: MAT1
+        nome:
+          type: string
+          maxLength: 200
+          example: Matemática I
+        carga_horaria:
+          type: integer
+          minimum: 0
+          example: 80
+          description: Carga horária total, em horas.
+      required:
+      - codigo
+      - nome
+      - carga_horaria
+    Aula:
+      type: object
+      properties: &id011
+        id:
+          type: integer
+          readOnly: true
+        turma:
+          type: string
+          maxLength: 30
+          example: 1A
+        disciplina:
+          type: integer
+        disciplina_codigo:
+          type: string
+          readOnly: true
+        docente:
+          type: integer
+        docente_nome:
+          type: string
+          readOnly: true
+        dia_semana:
+          type: integer
+          enum:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          description: 1=segunda ... 6=sábado.
+        dia_semana_display:
+          type: string
+          readOnly: true
+        hora_inicio:
+          type: string
+          format: time
+          example: 08:00:00
+        hora_fim:
+          type: string
+          format: time
+          example: 08:45:00
+        sala:
+          type: string
+          maxLength: 30
+      required:
+      - turma
+      - disciplina
+      - docente
+      - dia_semana
+      - hora_inicio
+      - hora_fim
+    PatchedDocente:
+      type: object
+      properties: *id009
+    PatchedDisciplina:
+      type: object
+      properties: *id010
+    PatchedAula:
+      type: object
+      properties: *id011
+    PaginatedDocenteList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Docente'
+    PaginatedDisciplinaList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Disciplina'
+    PaginatedAulaList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Aula'
+    AuthToken:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+        token:
+          type: string
+          readOnly: true
+      required:
+      - username
+      - password
+    DocenteImportacaoItem:
+      type: object
+      properties:
+        matricula:
+          type: string
+          maxLength: 20
+        nome:
+          type: string
+          maxLength: 200
+        campus:
+          type: string
+          maxLength: 50
+      required:
+      - matricula
+      - nome
+      - campus
+    ImportacaoDocentes:
+      type: object
+      properties:
+        docentes:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/DocenteImportacaoItem'
+      required:
+      - docentes
+    ResultadoImportacao:
+      type: object
+      properties:
+        criados:
+          type: integer
+        atualizados:
+          type: integer
+      required:
+      - criados
+      - atualizados
+    ExportacaoHorario:
+      type: object
+      properties:
+        versao:
+          type: string
+          example: '1.0'
+        gerado_em:
+          type: string
+          format: date-time
+        total:
+          type: integer
+        aulas:
+          type: array
+          items:
+            $ref: '#/components/schemas/Aula'
+      required:
+      - versao
+      - gerado_em
+      - total
+      - aulas
