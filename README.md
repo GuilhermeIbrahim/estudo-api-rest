@@ -7,7 +7,6 @@ importação em lote, exportação versionada e documentação OpenAPI.
 
     python -m venv .venv && source .venv/bin/activate
     pip install -r requirements.txt
-    python manage.py makemigrations horarios
     python manage.py migrate
     python manage.py createsuperuser
     python manage.py runserver
